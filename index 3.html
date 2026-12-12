@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Idioms Flashcards (A–W)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #334155;
+      --primary: #6366f1;
+      --primary-light: #818cf8;
+      --accent: #38bdf8;
+      --success: #10b981;
+      --danger: #f43f5e;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      background-image: radial-gradient(circle at top right, #1e1b4b, #0f172a 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+    header, .controls, .search-wrap, .progress-wrap, .stage, .nav-row, .actions {
+      width: 100%;
+      max-width: 540px;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+    header { padding-top: 16px; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge { background: linear-gradient(135deg, var(--primary), var(--accent)); padding: 5px 10px; border-radius: 10px; font-weight: 800; font-size: 12px; color: #fff; }
+    .brand h1 { font-size: 18px; font-weight: 700; }
+    .stats-pill { background: var(--surface); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--accent); }
+    .controls { padding-top: 8px; padding-bottom: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+    select, .chip-btn, .search-input { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 9px 12px; border-radius: 12px; font-family: inherit; font-size: 13px; }
+    select { flex: 1; min-width: 140px; outline: none; }
+    .chip-btn { cursor: pointer; }
+    .chip-btn.active { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .search-wrap { padding-bottom: 8px; }
+    .search-input { width: 100%; outline: none; }
+    .progress-wrap { padding-top: 4px; padding-bottom: 14px; }
+    .progress-track { width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); width: 0%; transition: width 0.25s ease; }
+    .stage { flex: 1; display: flex; align-items: center; justify-content: center; perspective: 1200px; min-height: 320px; }
+    .card { width: 100%; height: 320px; position: relative; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transition: transform 0.5s; cursor: pointer; user-select: none; }
+    .card.flipped { transform: rotateY(180deg); -webkit-transform: rotateY(180deg); }
+    .card-face {
+      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      background: linear-gradient(145deg, #1e293b, #162032); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 24px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 18px 36px -14px rgba(0,0,0,0.55);
+    }
+    .card-back { transform: rotateY(180deg); -webkit-transform: rotateY(180deg); background: linear-gradient(145deg, #1e1b4b, #1e293b); border-color: rgba(129,140,248,0.35); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; }
+    .letter-tag { background: rgba(99,102,241,0.22); color: var(--primary-light); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .speak-btn { background: rgba(255,255,255,0.1); border: none; color: var(--text); width: 38px; height: 38px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+    .card-body { text-align: center; margin: auto 0; }
+    .idiom-en { font-size: clamp(22px, 5.5vw, 30px); font-weight: 800; line-height: 1.3; color: #fff; }
+    .idiom-th { font-size: clamp(19px, 4.8vw, 24px); font-weight: 600; line-height: 1.45; color: #e0e7ff; }
+    .tap-hint { text-align: center; font-size: 12px; color: var(--text-muted); }
+    .nav-row { padding-top: 14px; padding-bottom: 8px; display: flex; justify-content: space-between; }
+    .nav-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 7px 14px; border-radius: 10px; font-size: 13px; cursor: pointer; }
+    .actions { padding-top: 10px; padding-bottom: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn { border: none; padding: 15px 16px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .btn-wrong { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); }
+    .btn-know { background: linear-gradient(135deg, var(--success), #059669); color: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="brand-badge">IDIOMS</span><h1>สำนวนอังกฤษ A–W</h1></div>
+    <div class="stats-pill" id="counter">1 / 1</div>
+  </header>
+  <div class="controls">
+    <select id="groupFilter"><option value="ALL">📚 ทุกหมวด (ทั้งหมด)</option></select>
+    <button class="chip-btn" id="shuffleBtn">🔀 สลับการ์ด</button>
+    <button class="chip-btn" id="reviewBtn">❌ ทบทวน (<span id="wrongCount">0</span>)</button>
+  </div>
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchInput" placeholder="🔍 ค้นหาสำนวนภาษาอังกฤษ หรือคำแปล..." />
+  </div>
+  <div class="progress-wrap"><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div>
+  <main class="stage">
+    <div class="card" id="flashcard">
+      <div class="card-face card-front">
+        <div class="card-top"><span class="letter-tag" id="frontGroup">A</span><button class="speak-btn" id="speakFront">🔊</button></div>
+        <div class="card-body"><div class="idiom-en" id="frontText">กำลังโหลด...</div></div>
+        <div class="tap-hint">แตะการ์ดเพื่อดูคำแปล • ปัดซ้าย/ขวาเพื่อเลื่อน</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-top"><span class="letter-tag" id="backGroup">A</span><button class="speak-btn" id="speakBack">🔊</button></div>
+        <div class="card-body"><div class="idiom-th" id="backText">คำแปล</div></div>
+        <div class="tap-hint">กดปุ่มด้านล่างเพื่อบันทึกผล</div>
+      </div>
+    </div>
+  </main>
+  <div class="nav-row">
+    <button class="nav-btn" id="prevBtn">← ก่อนหน้า</button>
+    <button class="nav-btn" id="resetBtn">รีเซ็ตสถิติ</button>
+    <button class="nav-btn" id="nextBtn">ถัดไป →</button>
+  </div>
+  <div class="actions">
+    <button class="btn btn-wrong" id="markWrongBtn">❌ ยังจำไม่ได้</button>
+    <button class="btn btn-know" id="markKnowBtn">✅ จำได้แล้ว</button>
+  </div>
+
+  <script>
+    const DATA = [
+      { g: "A", en: "A bit much", th: "มากเกินไปหน่อย" },
+      { g: "A", en: "A busy bee", th: "คนที่ยุ่งมากๆ ขยันทำงานตลอด" },
+      { g: "A", en: "A cat nap", th: "การงีบหลับในช่วงเวลาสั้นๆ" },
+      { g: "A", en: "A cold day in July", th: "สิ่งที่เป็นไปไม่ได้เลย" },
+      { g: "A", en: "A cut above", th: "ดีกว่า, เหนือกว่า" },
+      { g: "A", en: "A cut below", th: "แย่กว่า, ด้อยกว่า" },
+      { g: "A", en: "A good deal / A great deal", th: "จำนวนมาก" },
+      { g: "A", en: "A home bird", th: "คนติดบ้าน ชอบอยู่บ้าน" },
+      { g: "A", en: "A leg up", th: "การได้เปรียบ, ช่วยให้เริ่มต้นได้ดีกว่า" },
+      { g: "A", en: "A lemon", th: "ของที่ซื้อมาแล้วใช้ไม่ได้ / มีตำหนิ" },
+      { g: "A", en: "A little bird told me", th: "มีคนแอบกระซิบบอกมา (แต่ไม่บอกหรอกนะว่าใคร)" },
+      { g: "A", en: "A lot on one's plate", th: "มีงานหรือภาระรับผิดชอบล้นมือ" },
+      { g: "A", en: "A million and one", th: "มากมายนับไม่ถ้วน" },
+      { g: "A", en: "A penny for your thoughts", th: "คิดอะไรอยู่เหรอ บอกได้ไหม" },
+      { g: "A", en: "A penny saved is a penny earned", th: "เก็บเล็กผสมน้อย ค่อยๆ ออมก็เป็นเงินก้อนได้" },
+      { g: "A", en: "A picture is worth a thousand words", th: "สิบปากว่าไม่เท่าตาเห็น" },
+      { g: "A", en: "A plum job / A cushy job", th: "งานง่ายๆ สบายๆ และรายได้ดี" },
+      { g: "A", en: "A scaredy-cat", th: "คนขี้กลัว ขี้ตกใจ" },
+      { g: "A", en: "A second bite at the cherry", th: "โอกาสครั้งที่สองที่จะได้ทำสิ่งนั้น" },
+      { g: "A", en: "A sight for sore eyes", th: "เป็นบุญตาที่ได้เห็น (สวยงามหรือดีใจที่ได้เจอ)" },
+      { g: "A", en: "A stitch in time saves nine", th: "รีบแก้ไขปัญหาตั้งแต่เนิ่นๆ ก่อนจะบานปลาย" },
+      { g: "A", en: "A stone's throw", th: "ระยะทางสั้นๆ ใกล้ๆ แค่นี้เอง" },
+      { g: "A", en: "A storm in a teacup", th: "โกรธหรือหัวเสียกับเรื่องเล็กน้อยไม่เป็นเรื่อง" },
+      { g: "A", en: "A tall order", th: "งานที่ยากมากที่จะทำให้สำเร็จได้" },
+      { g: "A", en: "Above and beyond", th: "มากกว่าที่ตั้งไว้, เกินความคาดหมาย" },
+      { g: "A", en: "Ace in the hole / Ace up one's sleeve", th: "ท่าไม้ตาย, ทีเด็ดที่ซ่อนไว้" },
+      { g: "A", en: "Act high and mighty", th: "หยิ่งยโส, ทำตัวถือตัว" },
+      { g: "A", en: "Act one's age", th: "ทำตัวให้เหมาะสมกับอายุหน่อย" },
+      { g: "A", en: "Actions speak louder than words", th: "การกระทำสำคัญกว่าคำพูด" },
+      { g: "A", en: "Add fuel to the fire", th: "ราดน้ำมันเข้ากองไฟ (ทำให้สถานการณ์แย่ลงไปอีก)" },
+      { g: "A", en: "Add insult to injury", th: "ซ้ำเติม ทำให้เจ็บช้ำน้ำใจมากกว่าเดิม" },
+      { g: "A", en: "After one's own heart", th: "ถูกใจเลยแบบนี้, สมใจ, ได้ดั่งใจ" },
+      { g: "A", en: "After the fact", th: "สายเกินไปแล้ว, หลังเกิดเหตุการณ์" },
+      { g: "A", en: "Against the clock", th: "แข่งกับเวลาอันน้อยนิด" },
+      { g: "A", en: "Agree to disagree", th: "เห็นต่างกันได้แต่อยู่ร่วมกันได้ (ไม่อยากเถียงต่อ)" },
+      { g: "A", en: "Aha moment", th: "จังหวะที่เข้าใจแบบร้อง 'อ๋อ!' เก็ตทันที" },
+      { g: "A", en: "Ahead of time", th: "ล่วงหน้า, ก่อนเวลา" },
+      { g: "A", en: "Alive and kicking", th: "ยังแข็งแรงดี, ยังดำเนินไปได้ด้วยดี" },
+      { g: "A", en: "All along", th: "มาตลอด, ตั้งแต่ต้น" },
+      { g: "A", en: "All and sundry", th: "ทุกๆ คน (ไม่เลือกหน้า)" },
+      { g: "A", en: "All ears", th: "ตั้งใจฟังอย่างเต็มที่" },
+      { g: "A", en: "All eyes and ears", th: "จดจ่อและโฟกัสอย่างเต็มที่" },
+      { g: "A", en: "All eyes are on...", th: "ทุกสายตาจับจ้องไปที่..." },
+      { g: "A", en: "All hands on deck", th: "ทุกคนต้องมาช่วยกันแล้ว" },
+      { g: "A", en: "All in one piece", th: "อย่างปลอดภัย ครบ 32" },
+      { g: "A", en: "All over hell's half acre", th: "ทุกที่, ทุกหนทุกแห่ง, เต็มไปหมด" },
+      { g: "A", en: "All roads lead to Rome", th: "วิธีการต่างกันแต่ผลลัพธ์เหมือนกัน" },
+      { g: "A", en: "All set", th: "พร้อมเรียบร้อยแล้ว" },
+      { g: "A", en: "All told", th: "รวมทั้งหมดแล้ว, โดยรวมแล้ว" },
+      { g: "A", en: "All that jazz", th: "และอื่นๆ ที่คล้ายกัน" },
+      { g: "A", en: "All the rage", th: "กำลังฮิตสุดๆ, ทันสมัย" },
+      { g: "A", en: "All the same", th: "ถึงอย่างไรก็ตาม, ถึงอย่างนั้นก็เถอะ" },
+      { g: "A", en: "All things considered", th: "เมื่อพิจารณาทั้งหมดแล้ว" },
+      { g: "A", en: "All thumbs", th: "ซุ่มซ่าม เงอะงะ หยิบจับอะไรไม่ถนัด" },
+      { g: "A", en: "All is well", th: "ทุกสิ่งทุกอย่างเรียบร้อยดี" },
+      { g: "A", en: "All wet", th: "คิดผิดไปหมด, พลาดไปหมด" },
+      { g: "A", en: "An eye for an eye", th: "ตาต่อตา ฟันต่อฟัน" },
+      { g: "A", en: "An offer one can't refuse", th: "ข้อเสนอที่น่าสนใจมากจนปฏิเสธไม่ลง" },
+      { g: "A", en: "And counting", th: "และยังคงเพิ่มขึ้นเรื่อยๆ" },
+      { g: "A", en: "And change", th: "และเศษอีกนิดหน่อย" },
+      { g: "A", en: "And so forth / And so on / And the like", th: "และอื่นๆ อีกมากมาย" },
+      { g: "A", en: "And then some", th: "และมากกว่านั้นอีก" },
+      { g: "A", en: "Apple of one's eye", th: "แก้วตาดวงใจ, คนโปรด" },
+      { g: "A", en: "Armed to the teeth", th: "ติดอาวุธครบมือ" },
+      { g: "A", en: "Around the clock", th: "ตลอด 24 ชั่วโมง, ตลอดทั้งวันทั้งคืน" },
+      { g: "A", en: "As fit as a fiddle", th: "แข็งแรงสมบูรณ์ ยังฟิตเปรี๊ยะ" },
+      { g: "A", en: "At each other's throats", th: "ทะเลาะกันอย่างดุเดือดทั้งสองฝ่าย" },
+      { g: "A", en: "At the drop of a hat", th: "ทันทีทันใด, กะทันหันโดยไม่ลังเล" },
+      { g: "A", en: "At the eleventh hour", th: "ตอนวินาทีสุดท้าย (เกือบไม่ทัน)" },
+      { g: "A", en: "At the end of one's rope (tether)", th: "เกือบจะหมดความอดทนแล้ว, จะทนไม่ไหวแล้ว" },
+      { g: "B", en: "Back and forth", th: "ไปๆ มาๆ, กลับไปกลับมา" },
+      { g: "B", en: "Back at you", th: "เช่นกันนะ (ใช้ตอบรับคำอวยพร)" },
+      { g: "B", en: "Back in the day", th: "ย้อนกลับไปสมัยก่อน / ในอดีต" },
+      { g: "B", en: "Back on one's feet", th: "กลับมาฟื้นตัวอีกครั้ง, หายป่วย" },
+      { g: "B", en: "Back to square one", th: "ต้องกลับไปเริ่มต้นใหม่ทั้งหมด" },
+      { g: "B", en: "Back to the salt mine(s)", th: "ได้เวลากลับไปทำงานแล้วล่ะ" },
+      { g: "B", en: "Backseat driver", th: "คนชอบสั่งหรือจู้จี้เรื่องคนอื่นทั้งที่ไม่ใช่หน้าที่" },
+      { g: "B", en: "Bad blood", th: "มีความบาดหมางใจ, เหม็นขี้หน้ากัน" },
+      { g: "B", en: "Bail out", th: "ช่วยเหลือ, ให้เงินช่วยเหลือ, ประกันตัว" },
+      { g: "B", en: "Ball and chain", th: "ภาระที่คอยรั้งเราอยู่" },
+      { g: "B", en: "Ballpark figure", th: "ตัวเลขประมาณการคร่าวๆ" },
+      { g: "B", en: "Bare one's heart (soul)", th: "สารภาพความรู้สึกจากใจ, เปิดอกคุย" },
+      { g: "B", en: "Bark up the wrong tree", th: "เข้าใจผิด, กล่าวหาผิดคน" },
+      { g: "B", en: "Be an item", th: "เป็นแฟนกัน, คบหากันอยู่" },
+      { g: "B", en: "Be head over heels (in love)", th: "ตกหลุมรักอย่างหัวปักหัวปำ" },
+      { g: "B", en: "Be in seventh heaven", th: "มีความสุขสุดๆ เหมือนขึ้นสวรรค์" },
+      { g: "B", en: "Be in two minds (about something)", th: "ลังเล ตัดสินใจไม่ถูก (สองจิตสองใจ)" },
+      { g: "B", en: "Be lovey-dovey", th: "สวีทหวานแหววกัน" },
+      { g: "B", en: "Be on the mend", th: "อาการดีขึ้น, กำลังฟื้นตัว" },
+      { g: "B", en: "Be snowed under", th: "งานท่วมหัว, ยุ่งมากๆ" },
+      { g: "B", en: "Beat around the bush", th: "พูดอ้อมค้อม ไม่เข้าประเด็น" },
+      { g: "B", en: "Beat someone to the punch", th: "ชิงทำบางอย่างสำเร็จก่อนคนอื่น" },
+      { g: "B", en: "Beat the drum for (something)", th: "ช่วยกันเรียกร้องหรือโปรโมตประเด็นนั้น" },
+      { g: "B", en: "Bed of roses", th: "ทางที่โรยด้วยกลีบกุหลาบ (ชีวิตสุขสบาย)" },
+      { g: "B", en: "Behind the times", th: "ล้าหลัง, ตกยุค" },
+      { g: "B", en: "Bell the cat", th: "เสี่ยงทำสิ่งที่ยากและอันตราย" },
+      { g: "B", en: "Bend one's elbow", th: "ดื่มเหล้า ดื่มแอลกอฮอล์ (สแลง)" },
+      { g: "B", en: "Best thing since sliced bread", th: "สิ่งที่ดีเลิศ, ยอดเยี่ยมที่สุด" },
+      { g: "B", en: "Better late than never", th: "มาช้ายังดีกว่าไม่มา" },
+      { g: "B", en: "Between a rock and a hard place", th: "ตกที่นั่งลำบาก ต้องเลือกทางที่แย่ทั้งคู่" },
+      { g: "B", en: "Between the devil and the deep blue sea", th: "หนีเสือปะจระเข้, ตกที่นั่งลำบาก" },
+      { g: "B", en: "Beyond the pale", th: "เกินขอบเขต, เป็นที่รับไม่ได้" },
+      { g: "B", en: "Big Apple", th: "ชื่อเล่นของมหานครนิวยอร์ก" },
+      { g: "B", en: "Big time", th: "ประสบความสำเร็จอย่างมาก, อย่างใหญ่หลวง" },
+      { g: "B", en: "Bite off more than you can chew", th: "ทำเกินตัว, รับงานหนักเกินกำลัง" },
+      { g: "B", en: "Bite the bullet", th: "กัดฟันทนทำในสิ่งที่ไม่อยากทำ" },
+      { g: "B", en: "Bitter pill to swallow", th: "ความจริงที่ขมขื่นแต่ต้องจำใจยอมรับ" },
+      { g: "B", en: "Black and white", th: "1. เป็นลายลักษณ์อักษรชัดเจน 2. มองโลกสุดโต่ง" },
+      { g: "B", en: "Black-and-blue", th: "ฟกช้ำดำเขียวไปทั้งตัว" },
+      { g: "B", en: "Blow hot and cold", th: "เดี๋ยวดีเดี๋ยวร้าย เปลี่ยนไปเปลี่ยนมา" },
+      { g: "B", en: "Blow off steam", th: "ปลดปล่อยอารมณ์, ระบายความเครียด" },
+      { g: "B", en: "Blow one's top / Blow one's stack", th: "โกรธจัด, ฟิวส์ขาด" },
+      { g: "B", en: "Blue blood", th: "ผู้ดีมีสกุล, เชื้อพระวงศ์" },
+      { g: "B", en: "Bolt from the blue", th: "เรื่องไม่คาดฝันเหมือนฟ้าผ่ากลางวันแสกๆ" },
+      { g: "B", en: "Bone dry", th: "แห้งผาก, แห้งสนิท" },
+      { g: "B", en: "Bottom of the barrel", th: "จุดต่ำสุด, คุณภาพแย่ที่สุดที่เหลืออยู่" },
+      { g: "B", en: "Break a leg", th: "ขอให้โชคดีนะ (ใช้ก่อนขึ้นแสดง/สอบ)" },
+      { g: "B", en: "Break out in a cold sweat", th: "เหงื่อแตกพลั่กด้วยความกลัวหรือกังวลสุดๆ" },
+      { g: "B", en: "Break the bank", th: "ใช้เงินจำนวนมหาศาล, แพงจนกระเป๋าฉีก" },
+      { g: "B", en: "Bring home the bacon", th: "หาเงินเลี้ยงครอบครัว" },
+      { g: "B", en: "Brush under the carpet", th: "ซุกปัญหาไว้ใต้พรม (พยายามปกปิด)" },
+      { g: "B", en: "Bucket list", th: "รายการสิ่งที่อยากทำก่อนตาย" },
+      { g: "B", en: "Bump in the road", th: "อุปสรรคหรือปัญหาติดขัดเล็กๆ น้อยๆ" },
+      { g: "B", en: "Burn one's bridges", th: "ทุบหม้อข้าวทิ้ง (ทำลายทางกลับของตัวเอง)" },
+      { g: "B", en: "Burn the candle at both ends", th: "ทำงานหนักหามรุ่งหามค่ำจนไม่ได้พัก" },
+      { g: "B", en: "Burn the midnight oil", th: "ทำงานหรืออ่านหนังสือจนดึกดื่น" },
+      { g: "B", en: "Bury (hide) one's head in the sand", th: "ทำเป็นปิดหูปิดตาไม่รับรู้ปัญหา" },
+      { g: "B", en: "By all means", th: "ได้เลย, อย่างแน่นอน, เชิญตามสบาย" },
+      { g: "B", en: "By hook or by crook", th: "ไม่ว่าจะด้วยวิธีใดก็ตาม (ไม่ได้ด้วยเล่ห์ก็เอาด้วยกล)" },
+      { g: "B", en: "By the skin of one's teeth", th: "รอดมาได้แบบหวุดหวิดเส้นยาแดงผ่าแปด" },
+      { g: "B", en: "By word of mouth", th: "แบบปากต่อปาก" },
+      { g: "C", en: "Call a spade a spade", th: "พูดตรงไปตรงมา ไม่อ้อมค้อม" },
+      { g: "C", en: "Call it a day", th: "วันนี้พอแค่นี้ก่อน, เลิกงานกันเถอะ" },
+      { g: "C", en: "Call the shots", th: "เป็นผู้มีอำนาจตัดสินใจสั่งการ" },
+      { g: "C", en: "Carry a torch (for)", th: "แอบรักข้างเดียว" },
+      { g: "C", en: "Cash in one's chips", th: "เสียชีวิต, ตาย" },
+      { g: "C", en: "Cash-strapped", th: "ร้อนเงิน, ขัดสนเรื่องเงิน" },
+      { g: "C", en: "Castle in the air", th: "วิมานในอากาศ (สิ่งที่เพ้อฝันเป็นไปไม่ได้)" },
+      { g: "C", en: "Cat got your tongue?", th: "ทำไมเงียบไปล่ะ พูดไม่ออกเหรอ" },
+      { g: "C", en: "Catch one's death of cold", th: "เป็นหวัดหนักมาก, ไม่สบายหนัก" },
+      { g: "C", en: "Catch some rays", th: "ออกไปอาบแดด" },
+      { g: "C", en: "Catch someone's eye", th: "ดึงดูดสายตา, สะดุดตา" },
+      { g: "C", en: "Caught red-handed", th: "ถูกจับได้คาหนังคาเขา" },
+      { g: "C", en: "Clear the air", th: "ปรับความเข้าใจให้หายข้องใจ" },
+      { g: "C", en: "Close, but no cigar", th: "เกือบถูกแล้ว แต่ยังไม่ใช่" },
+      { g: "C", en: "Cock and bull story", th: "เรื่องโกหกไร้สาระที่กุขึ้นมา" },
+      { g: "C", en: "Come clean", th: "สารภาพความจริงออกมาจนหมดเปลือก" },
+      { g: "C", en: "Come rain or shine", th: "ไม่ว่าฝนจะตกหรือแดดจะออก (ไม่ว่าจะเกิดอะไรขึ้น)" },
+      { g: "C", en: "Cook up a storm", th: "ทำอาหารอย่างเมามันจัดเต็ม" },
+      { g: "C", en: "Cool as a cucumber", th: "ใจเย็นสุดๆ นิ่งสงบไม่ตื่นตระหนก" },
+      { g: "C", en: "Cool your heels", th: "รอก่อน, ใจเย็นๆ ช้าก่อน" },
+      { g: "C", en: "Couch potato", th: "คนขี้เกียจเอาแต่นอนดูทีวี" },
+      { g: "C", en: "Cry wolf", th: "เด็กเลี้ยงแกะ (แกล้งร้องขอความช่วยเหลือ)" },
+      { g: "C", en: "Cry your eyes out", th: "ร้องไห้อย่างหนักหน่วง" },
+      { g: "C", en: "Curiosity killed the cat", th: "สอดรู้สอดเห็นมากไประวังจะซวยเอา" },
+      { g: "C", en: "Cut (someone) to the quick", th: "ทำร้ายจิตใจอย่างรุนแรง" },
+      { g: "C", en: "Cut corners", th: "ทำงานลวกๆ ลดต้นทุนเพื่อความเร็ว" },
+      { g: "C", en: "Cut someone some slack", th: "หยวนๆ ให้หน่อย, อย่าไปเข้มงวดมากนัก" },
+      { g: "C", en: "Cut to the chase", th: "เข้าเรื่องเลย ไม่ต้องอ้อมค้อม" },
+      { g: "C", en: "Cutting-edge", th: "ทันสมัยล้ำยุคที่สุด" },
+      { g: "C", en: "Champagne taste on a beer budget", th: "รสนิยมสูงแต่รายได้ต่ำ" },
+      { g: "C", en: "Change horses in midstream", th: "เปลี่ยนแผนหรือเปลี่ยนตัวกลางคัน" },
+      { g: "C", en: "Change of heart", th: "เปลี่ยนใจ, เปลี่ยนความรู้สึก" },
+      { g: "C", en: "Change one's tune", th: "เปลี่ยนท่าทีหรือความคิดเห็นกะทันหัน" },
+      { g: "C", en: "Chase rainbows", th: "ไล่ตามความฝันที่เป็นไปไม่ได้" },
+      { g: "C", en: "Cheap shot", th: "การเล่นสกปรก, พวกลอบกัด" },
+      { g: "C", en: "Cherry-pick", th: "คัดเลือกเอาแต่สิ่งที่ดีที่สุด" },
+      { g: "C", en: "Chew the fat", th: "นั่งเม้าท์มอย สนทนาเรื่อยเปื่อย" },
+      { g: "C", en: "Chickens come home to roost", th: "เวรกรรมตามทัน (ผลของการกระทำย้อนกลับมา)" },
+      { g: "C", en: "Child's play", th: "เรื่องหมูๆ งานง่ายมาก" },
+      { g: "C", en: "Keep your chin up", th: "สู้ๆ หน่อย อย่าเพิ่งท้อ" },
+      { g: "C", en: "Chip off the old block", th: "ลูกไม้หล่นไม่ไกลต้น (เหมือนพ่อแม่เป๊ะ)" },
+      { g: "C", en: "Chomp at the bit", th: "ใจร้อนอยากเริ่มทำเต็มแก่แล้ว" },
+      { g: "D", en: "Dance to someone's tune", th: "ทำตามที่คนอื่นบงการทุกอย่าง" },
+      { g: "D", en: "Dark horse", th: "ม้ามืด (คนที่ไม่มีใครคาดคิดว่าจะชนะ)" },
+      { g: "D", en: "Dead ahead", th: "อยู่ตรงข้างหน้านี้เอง" },
+      { g: "D", en: "Dead as the dodo", th: "สูญพันธุ์ไปแล้ว, ล้าสมัยสุดๆ" },
+      { g: "D", en: "Dead heat", th: "การแข่งขันที่เสมอกันเป๊ะ" },
+      { g: "D", en: "Dead ringer", th: "คนที่หน้าเหมือนกันยังกับแกะ" },
+      { g: "D", en: "Death stare / Dirty look", th: "สายตาอาฆาต, มองแรงด้วยความโกรธ" },
+      { g: "D", en: "Dog days of the summer", th: "ช่วงวันที่ร้อนอบอ้าวที่สุดของฤดูร้อน" },
+      { g: "D", en: "Dog in the manger", th: "หมาหวงก้าง (ตัวเองไม่ใช้แต่ก็ไม่ยอมให้คนอื่น)" },
+      { g: "D", en: "Double-dip", th: "รับผลประโยชน์ซ้ำซ้อนสองทาง" },
+      { g: "D", en: "Double-edged sword", th: "ดาบสองคม (มีทั้งข้อดีและข้อเสีย)" },
+      { g: "D", en: "Down in the dumps", th: "เศร้าซึม, หดหู่ใจ" },
+      { g: "D", en: "Down the road", th: "ในอนาคตข้างหน้า" },
+      { g: "D", en: "Drag one's feet (heels)", th: "ทำช้าๆ ถ่วงเวลาเพราะไม่อยากทำ" },
+      { g: "D", en: "Draw a blank", th: "นึกไม่ออก สมองว่างเปล่า" },
+      { g: "D", en: "Draw a long bow", th: "พูดเกินจริง, โม้" },
+      { g: "D", en: "Dressed up to the nines", th: "แต่งตัวหล่อสวยจัดเต็มสุดๆ" },
+      { g: "D", en: "Drive a hard bargain", th: "ต่อรองราคาอย่างหนักหน่วง" },
+      { g: "D", en: "Drive a wedge between", th: "ยุยงให้แตกคอกัน" },
+      { g: "D", en: "Drive someone up the wall", th: "ทำให้หงุดหงิดรำคาญใจสุดๆ" },
+      { g: "D", en: "Drop a line", th: "ส่งข้อความหรือเขียนจดหมายหาสั้นๆ" },
+      { g: "D", en: "Drop the ball", th: "ทำพลาด, ปล่อยปละละเลยจนเสียหาย" },
+      { g: "D", en: "Dry run", th: "การซ้อมใหญ่ก่อนลงสนามจริง" },
+      { g: "D", en: "Dyed-in-the-wool", th: "หัวแข็ง, ยึดมั่นถือมั่นไม่ยอมเปลี่ยน" },
+      { g: "E", en: "Eager beaver", th: "คนขยันขันแข็ง กระตือรือร้นสุดๆ" },
+      { g: "E", en: "Eat crow / Eat humble pie", th: "ยอมรับความพ่ายแพ้หรือความผิดด้วยความอับอาย" },
+      { g: "E", en: "Eat someone's lunch", th: "เอาชนะคู่แข่งได้อย่างราบคาบ" },
+      { g: "E", en: "Eat your heart out!", th: "อิจฉาฉันล่ะสิ!" },
+      { g: "E", en: "Eighty-six", th: "หมดแล้ว, ยกเลิก, กำจัดทิ้ง" },
+      { g: "E", en: "Elephant in the room", th: "ปัญหาใหญ่ที่ทุกคนรู้แต่แกล้งทำเป็นไม่พูดถึง" },
+      { g: "E", en: "Eleventh hour", th: "นาทีสุดท้ายก่อนเส้นตาย" },
+      { g: "E", en: "Every dog has its day", th: "วันพระไม่ได้มีหนเดียว (ต้องมีสักวันที่เป็นของเรา)" },
+      { g: "F", en: "Face the music", th: "ยอมรับผลของการกระทำที่ตัวเองก่อไว้" },
+      { g: "F", en: "Fall off the wagon", th: "กลับไปติดเหล้าหรือพฤติกรรมเดิมอีกหลังจากเลิกได้แล้ว" },
+      { g: "F", en: "Feel on top of the world", th: "มีความสุขล้นปรี่" },
+      { g: "F", en: "Fifth wheel", th: "ส่วนเกิน (เช่น ไปเป็นก้างขวางคอคู่รัก)" },
+      { g: "F", en: "Fight fire with fire", th: "หนามยอกเอาหนามบ่ง" },
+      { g: "F", en: "Find your feet", th: "เริ่มปรับตัวเข้ากับสถานการณ์ใหม่ได้" },
+      { g: "F", en: "Fire in the belly", th: "มีความมุ่งมั่นและไฟแรงกล้า" },
+      { g: "F", en: "Fish for compliments", th: "พูดเรียกร้องให้คนอื่นชม" },
+      { g: "F", en: "Fish or cut bait", th: "ถึงเวลาต้องตัดสินใจว่าจะเอาหรือไม่เอา" },
+      { g: "F", en: "Fish out of water", th: "รู้สึกอึดอัดไม่เป็นตัวของตัวเองเพราะไม่คุ้นที่" },
+      { g: "F", en: "Five-finger discount", th: "การขโมยของ (สแลง)" },
+      { g: "F", en: "Flat broke", th: "ถังแตก ไม่มีเงินติดตัวเลย" },
+      { g: "F", en: "Flesh and blood", th: "เลือดเนื้อเชื้อไข, ญาติพี่น้อง" },
+      { g: "F", en: "Fly the coop", th: "แอบหนีออกไป, หลบหนี" },
+      { g: "F", en: "Fly off the handle", th: "โกรธจัด ระเบิดอารมณ์กะทันหัน" },
+      { g: "F", en: "Food for thought", th: "ข้อคิดที่น่าเก็บไปไตร่ตรอง" },
+      { g: "F", en: "For a song", th: "ราคาถูกมากเหมือนได้เปล่า" },
+      { g: "F", en: "For crying out loud", th: "ให้ตายสิ! (คำอุทานแสดงความหงุดหงิด)" },
+      { g: "F", en: "Foul play", th: "การเล่นไม่ซื่อ, อาชญากรรม/ฆาตกรรม" },
+      { g: "F", en: "From scratch", th: "เริ่มจากศูนย์, เริ่มใหม่ทั้งหมด" },
+      { g: "F", en: "From soup to nuts", th: "ตั้งแต่ต้นจนจบ ครบทุกขั้นตอน" },
+      { g: "F", en: "From the bottom of one's heart", th: "ด้วยความจริงใจอย่างสุดซึ้ง" },
+      { g: "G", en: "Get along (with someone)", th: "เข้ากันได้ดี, เป็นมิตรกัน" },
+      { g: "G", en: "Get bent out of shape", th: "โกรธ, หงุดหงิดหัวเสีย" },
+      { g: "G", en: "Get carried away", th: "เผลอไผล, อินจัดจนเกินเลย" },
+      { g: "G", en: "Get in shape", th: "ฟิตร่างกายให้แข็งแรงสมส่วน" },
+      { g: "G", en: "Get one's ducks in a row", th: "เตรียมการทุกอย่างให้พร้อมและเป็นระเบียบ" },
+      { g: "G", en: "Get one's hands dirty", th: "ลงมือลุยงานหนักด้วยตัวเอง" },
+      { g: "G", en: "Get a grip", th: "ตั้งสติหน่อย ควบคุมอารมณ์ให้ได้" },
+      { g: "G", en: "Get the ball rolling", th: "เริ่มต้นดำเนินการ" },
+      { g: "G", en: "Get the picture", th: "เข้าใจสถานการณ์, เห็นภาพชัดเจน" },
+      { g: "G", en: "Get the sack / Be sacked", th: "โดนไล่ออกจากงาน" },
+      { g: "G", en: "Get the third degree", th: "โดนซักฟอก ถามเค้นความจริงอย่างหนัก" },
+      { g: "G", en: "Get wind of", th: "ได้ยินข่าวลือ, รู้เบาะแส" },
+      { g: "G", en: "Go bananas", th: "คลั่ง, โกรธจัด หรือตื่นเต้นสุดขีด" },
+      { g: "G", en: "Go belly up", th: "เจ๊ง, ล้มละลาย" },
+      { g: "G", en: "Go down in flames", th: "ล้มเหลวไม่เป็นท่า, พังพินาศ" },
+      { g: "G", en: "Go off the deep end", th: "สติแตก, โมโหควบคุมตัวเองไม่ได้" },
+      { g: "G", en: "Go out on a limb", th: "ยอมเสี่ยงทำอะไรคนเดียวโดยไม่มีคนหนุน" },
+      { g: "G", en: "Go pear-shaped", th: "ผิดแผน, พังไม่เป็นท่า" },
+      { g: "G", en: "Go with the flow", th: "ปล่อยไปตามน้ำ, ทำตามสถานการณ์" },
+      { g: "G", en: "Green around the gills", th: "หน้าซีดเหมือนคนจะอาเจียน / ไม่สบาย" },
+      { g: "G", en: "Give and take", th: "การประนีประนอม ถ้อยทีถ้อยอาศัย" },
+      { g: "G", en: "Give one's two cents", th: "ออกความคิดเห็นส่วนตัว" },
+      { g: "G", en: "Give someone a holler", th: "ติดต่อหรือตะโกนเรียกหา" },
+      { g: "G", en: "Give someone the cold shoulder", th: "ทำเย็นชาใส่, เมินเฉย" },
+      { g: "G", en: "Give someone the old heave-ho", th: "ไล่ออก, เขี่ยทิ้ง" },
+      { g: "G", en: "Give something a whirl", th: "ลองทำดูสักตั้ง" },
+      { g: "G", en: "Give the green light", th: "ไฟเขียว, อนุมัติให้ทำได้" },
+      { g: "H", en: "Hands are tied", th: "ทำอะไรไม่ได้เพราะไม่มีอำนาจหรือติดข้อจำกัด" },
+      { g: "H", en: "Hands down", th: "อย่างง่ายดาย, อย่างไม่ต้องสงสัย" },
+      { g: "H", en: "Hard nut to crack", th: "ปัญหาที่แก้ยาก หรือคนที่รับมือยาก" },
+      { g: "H", en: "Have one's head in the clouds", th: "เพ้อฝัน, ใจลอยไม่อยู่กับเนื้อกับตัว" },
+      { g: "H", en: "Have a ball / Have a whale of a time", th: "สนุกสุดเหวี่ยง มีความสุขมากๆ" },
+      { g: "H", en: "Have a chip on one's shoulder", th: "เจ้าคิดเจ้าแค้น, ขุ่นเคืองใจอยู่ตลอด" },
+      { g: "H", en: "Have bigger fish to fry", th: "มีเรื่องสำคัญกว่านี้ต้องไปทำ" },
+      { g: "H", en: "Have egg on your face", th: "อับอายขายขี้หน้า" },
+      { g: "H", en: "Have foot-in-mouth disease", th: "ชอบพูดจาไม่ยั้งคิดจนทำให้ตัวเองเดือดร้อน" },
+      { g: "H", en: "Hold all the aces", th: "ถือไพ่เหนือกว่า ได้เปรียบทุกทาง" },
+      { g: "H", en: "Have one over the eight", th: "ดื่มหนักจนเมามาย" },
+      { g: "H", en: "Have something in the bag", th: "ชนะแน่นอน, ได้มาชัวร์ๆ" },
+      { g: "H", en: "Have your nose in the air", th: "ทำตัวหยิ่งยโส คิดว่าตัวเองเหนือกว่าคนอื่น" },
+      { g: "H", en: "Have your say", th: "มีโอกาสแสดงความคิดเห็น" },
+      { g: "H", en: "Head south", th: "แย่ลง, ตกต่ำลง" },
+      { g: "H", en: "Head and shoulders above", th: "เหนือกว่ามาก, โดดเด่นกว่าอย่างเห็นได้ชัด" },
+      { g: "H", en: "Heads up!", th: "ระวังตัวไว้! / แจ้งเตือนให้เตรียมพร้อม" },
+      { g: "H", en: "Heavens open", th: "ฝนเทลงมาอย่างหนัก" },
+      { g: "H", en: "Hit it out of the park", th: "ทำได้ยอดเยี่ยมสมบูรณ์แบบสุดๆ" },
+      { g: "H", en: "Hit the books", th: "ตั้งใจอ่านหนังสือสอบ" },
+      { g: "H", en: "Hit the hay / Hit the sack", th: "เข้านอน" },
+      { g: "H", en: "Hit the nail on the head", th: "พูดได้ตรงประเด็นเป๊ะ, ถูกเผง" },
+      { g: "H", en: "Hit the roof", th: "โกรธจัดจนแทบระเบิด" },
+      { g: "H", en: "Hit the spot", th: "ถูกใจใช่เลย (โดยเฉพาะอาหาร/เครื่องดื่ม)" },
+      { g: "H", en: "Hold one's peace", th: "เงียบไว้ ไม่พูดคัดค้าน" },
+      { g: "H", en: "Hold your horses", th: "ใจเย็นๆ ช้าก่อน อย่าเพิ่งรีบ" },
+      { g: "H", en: "Hot potato", th: "ประเด็นร้อนที่ไม่มีใครอยากยุ่งด้วย" },
+      { g: "I", en: "I'm all ears", th: "พูดมาเลย ฉันตั้งใจฟังอยู่" },
+      { g: "I", en: "In a nutshell", th: "สรุปสั้นๆ ได้ใจความ" },
+      { g: "I", en: "In a pickle / In hot water", th: "ตกที่นั่งลำบาก, อยู่ในสถานการณ์ยุ่งยาก" },
+      { g: "I", en: "In broad daylight", th: "กลางวันแสกๆ" },
+      { g: "I", en: "In clover", th: "มีชีวิตสุขสบาย ร่ำรวย" },
+      { g: "I", en: "In full swing", th: "กำลังดำเนินไปอย่างคึกคักเต็มที่" },
+      { g: "I", en: "In the blink of an eye", th: "ชั่วพริบตาเดียว, รวดเร็วมาก" },
+      { g: "I", en: "In the cards", th: "มีแนวโน้มว่าจะเกิดขึ้นสูง" },
+      { g: "I", en: "Keep in the dark", th: "ปิดบังความจริงไม่ให้รู้" },
+      { g: "I", en: "In the driver's seat", th: "อยู่ในตำแหน่งผู้ควบคุมสถานการณ์" },
+      { g: "I", en: "In the long run", th: "ในระยะยาว" },
+      { g: "I", en: "In the nick of time", th: "ทันเวลาอย่างเฉียดฉิว" },
+      { g: "I", en: "In the pipeline", th: "กำลังอยู่ในระหว่างดำเนินการ/เตรียมการ" },
+      { g: "I", en: "In the red", th: "ขาดทุน, เป็นหนี้" },
+      { g: "I", en: "In the same boat", th: "ลงเรือลำเดียวกัน (เจอชะตากรรมเดียวกัน)" },
+      { g: "I", en: "It never rains but it pours", th: "เคราะห์ซ้ำกรรมซัด เรื่องแย่ๆ มักเกิดพร้อมกัน" },
+      { g: "I", en: "It takes two to tango", th: "ตบมือข้างเดียวไม่ดัง (ต้องร่วมมือกันทั้งสองฝ่าย)" },
+      { g: "I", en: "It won't fly", th: "มันไม่เวิร์คหรอก, ไม่มีทางสำเร็จ" },
+      { g: "I", en: "Itchy feet", th: "ชีพจรลงเท้า อยากออกเดินทางท่องเที่ยว" },
+      { g: "I", en: "It's all Greek to me", th: "ไม่เข้าใจเลยสักนิด งงเป็นไก่ตาแตก" },
+      { g: "I", en: "It's no skin off my nose", th: "ฉันไม่เดือดร้อนอะไรด้วยหรอก" },
+      { g: "I", en: "It's not rocket science", th: "มันไม่ได้ยากเย็นอะไรขนาดนั้น" },
+      { g: "I", en: "I've had it up to here", th: "ฉันหมดความอดทนเต็มทีแล้ว" },
+      { g: "J-K", en: "Jack of all trades", th: "คนเก่งรอบด้าน ทำได้หลายอย่าง" },
+      { g: "J-K", en: "Join the club", th: "หัวอกเดียวกันเลย (เจอเรื่องเดียวกัน)" },
+      { g: "J-K", en: "Jump on the bandwagon", th: "แห่ตามกระแส, เกาะเทรนด์" },
+      { g: "J-K", en: "Jump the gun", th: "ชิงทำก่อนเวลาอันควร, ด่วนได้ใจร้อน" },
+      { g: "J-K", en: "Just around the corner", th: "ใกล้จะถึงแล้ว, อีกไม่นานนี้เอง" },
+      { g: "J-K", en: "Just for the record", th: "ขอบอกไว้เป็นหลักฐาน/ให้รับรู้หน่อยนะว่า..." },
+      { g: "J-K", en: "Just what the doctor ordered", th: "สิ่งที่ต้องการอยู่พอดีเป๊ะ" },
+      { g: "J-K", en: "Keep (something) at bay", th: "กันให้อยู่ห่างๆ, ป้องกันไม่ให้เข้าใกล้" },
+      { g: "J-K", en: "Keep a stiff upper lip", th: "อดทนเก็บอารมณ์ไม่แสดงความอ่อนแอ" },
+      { g: "J-K", en: "Keep an eye on / Keep an eye peeled", th: "จับตาดู, เฝ้าระวัง" },
+      { g: "J-K", en: "Keep it under your hat", th: "เหยียบไว้ให้มิด อย่าบอกใครนะ" },
+      { g: "J-K", en: "Keep someone at arm's length", th: "รักษาระยะห่าง ไม่สนิทสนมด้วย" },
+      { g: "J-K", en: "Keep your nose clean", th: "ทำตัวดีๆ อย่าหาเรื่องใส่ตัว" },
+      { g: "J-K", en: "Kick the bucket", th: "ตาย, เสียชีวิต (สแลง)" },
+      { g: "J-K", en: "Kill two birds with one stone", th: "ยิงปืนนัดเดียวได้นกสองตัว" },
+      { g: "J-K", en: "Kith and kin", th: "ญาติสนิทมิตรสหาย" },
+      { g: "J-K", en: "Knock on wood", th: "เคาะไม้แก้เคล็ด (ขอให้โชคดีอย่าเกิดเรื่องร้าย)" },
+      { g: "J-K", en: "Know like the back of one's hand", th: "รู้ดีทะลุปรุโปร่ง, คุ้นเคยเป็นอย่างดี" },
+      { g: "L", en: "Larger than life", th: "โดดเด่นสะดุดตา มีเสน่ห์ดึงดูดเกินคนทั่วไป" },
+      { g: "L", en: "Last but not least", th: "ท้ายสุดแต่ไม่ท้ายสุด (สำคัญไม่แพ้กัน)" },
+      { g: "L", en: "Learn the ropes", th: "เรียนรู้งาน, ศึกษาวิธีการทำงานพื้นฐาน" },
+      { g: "L", en: "Leave someone in the lurch", th: "ทิ้งเพื่อนไว้กลางทางยามลำบาก" },
+      { g: "L", en: "Lend an ear", th: "รับฟังอย่างตั้งใจ" },
+      { g: "L", en: "Let bygones be bygones", th: "อะไรที่แล้วก็ให้แล้วกันไป" },
+      { g: "L", en: "Let one's hair down", th: "ปล่อยตัวตามสบาย ผ่อนคลายเต็มที่" },
+      { g: "L", en: "Let sleeping dogs lie", th: "อย่าไปรื้อฟื้นปัญหาเก่าให้ยุ่งยาก" },
+      { g: "L", en: "Let the cat out of the bag", th: "เผลอหลุดปากเปิดเผยความลับ" },
+      { g: "L", en: "Lick one's wounds", th: "หลบไปเลียแผลใจ (พักฟื้นจากความพ่ายแพ้)" },
+      { g: "L", en: "Life is a bowl of cherries", th: "ชีวิตดี๊ดี มีความสุขราบรื่น" },
+      { g: "L", en: "Light a fire under someone", th: "กระตุ้นให้รีบทำงานอย่างกระตือรือร้น" },
+      { g: "L", en: "Light at the end of the tunnel", th: "แสงสว่างที่ปลายอุโมงค์ (เริ่มเห็นทางออก)" },
+      { g: "L", en: "Like taking candy from a baby", th: "ง่ายเหมือนปอกกล้วยเข้าปาก" },
+      { g: "L", en: "Like two peas in a pod", th: "เหมือนกันยังกับแกะ ตัวติดกันตลอด" },
+      { g: "L", en: "Lion's den", th: "ถ้ำเสือ (สถานที่อันตรายน่ากลัว)" },
+      { g: "L", en: "Lion's share", th: "ส่วนแบ่งก้อนใหญ่ที่สุด" },
+      { g: "L", en: "Live large", th: "ใช้ชีวิตหรูหราฟู่ฟ่า" },
+      { g: "L", en: "Living under a rock", th: "ตกข่าวสุดๆ เหมือนอยู่หลังเขา" },
+      { g: "L", en: "Long shot", th: "โอกาสสำเร็จมีน้อยมาก" },
+      { g: "L", en: "Look the other way", th: "เอาหูไปนาเอาตาไปไร่ แกล้งทำเป็นไม่เห็น" },
+      { g: "L", en: "Lose it", th: "สติแตก, คุมอารมณ์ไม่อยู่" },
+      { g: "L", en: "Lose one's touch", th: "ฝีมือตก ไม่เก่งเหมือนเก่า" },
+      { g: "L", en: "Lose touch", th: "ขาดการติดต่อกัน" },
+      { g: "L", en: "Low-hanging fruit", th: "เป้าหมายที่คว้ามาได้ง่ายที่สุด" },
+      { g: "M-N", en: "Make ends meet", th: "หาเงินให้พอใช้จ่ายเดือนชนเดือน" },
+      { g: "M-N", en: "Main squeeze", th: "คนรัก, แฟนตัวจริง" },
+      { g: "M-N", en: "Make a mountain out of a molehill", th: "ทำเรื่องเล็กให้เป็นเรื่องใหญ่" },
+      { g: "M-N", en: "Make hay while the sun shines", th: "น้ำขึ้นให้รีบตัก (รีบคว้าโอกาส)" },
+      { g: "M-N", en: "Make waves", th: "สร้างความปั่นป่วน, ก่อเรื่องให้เป็นประเด็น" },
+      { g: "M-N", en: "Match made in heaven", th: "คู่สร้างคู่สม เหมาะสมกันราวกับกิ่งทองใบหยก" },
+      { g: "M-N", en: "May-December romance", th: "คู่รักต่างวัย (อายุห่างกันมาก)" },
+      { g: "M-N", en: "Me time", th: "เวลาพักผ่อนส่วนตัว" },
+      { g: "M-N", en: "Meeting of the minds", th: "ความคิดเห็นตรงกัน ลงรอยกัน" },
+      { g: "M-N", en: "Mend fences", th: "คืนดีกัน, สมานรอยร้าว" },
+      { g: "M-N", en: "Miss the boat", th: "พลาดโอกาสสำคัญไปอย่างน่าเสียดาย" },
+      { g: "M-N", en: "Monday morning quarterback", th: "คนที่ชอบวิจารณ์จับผิดทีหลังเมื่อเรื่องจบไปแล้ว" },
+      { g: "M-N", en: "Month of Sundays", th: "เป็นเวลานานแสนนาน" },
+      { g: "M-N", en: "Move heaven and earth", th: "พยายามทำทุกวิถีทางอย่างสุดความสามารถ" },
+      { g: "M-N", en: "Move up in the world", th: "ก้าวหน้าในหน้าที่การงานและฐานะ" },
+      { g: "M-N", en: "Movers and shakers", th: "ผู้มีอิทธิพล คนสำคัญที่ขับเคลื่อนวงการ" },
+      { g: "M-N", en: "Much of a muchness", th: "ไม่ต่างกันเท่าไหร่ พอๆ กัน" },
+      { g: "M-N", en: "Mum's the word", th: "ปิดปากเงียบ ห้ามบอกใคร" },
+      { g: "M-N", en: "Music to my ears", th: "ข่าวดีที่ฟังแล้วรื่นหูชื่นใจสุดๆ" },
+      { g: "M-N", en: "Nail-biter", th: "สถานการณ์ที่น่าลุ้นระทึกจนแทบหยุดหายใจ" },
+      { g: "M-N", en: "Neck and neck", th: "สูสีคู่คี่กันมาก" },
+      { g: "M-N", en: "Neck of the woods", th: "ละแวกบ้าน, แถวๆ พื้นที่นี้" },
+      { g: "M-N", en: "Never in a million years", th: "ไม่มีวันเกิดขึ้นแน่นอน" },
+      { g: "M-N", en: "Nine times out of ten", th: "เกือบทุกครั้ง, ส่วนใหญ่เป็นแบบนั้น" },
+      { g: "M-N", en: "Nine-to-five job", th: "งานประจำออฟฟิศ (เข้า 9 โมง เลิก 5 โมง)" },
+      { g: "M-N", en: "Nip (something) in the bud", th: "ตัดไฟตั้งแต่ต้นลม" },
+      { g: "M-N", en: "No holds barred", th: "ไม่ยั้งมือ, เต็มที่ไม่มีกติกา" },
+      { g: "M-N", en: "No room to swing a cat", th: "แคบมากจนแทบขยับตัวไม่ได้" },
+      { g: "M-N", en: "Not cut out for (something)", th: "ไม่เหมาะกับงานหรือสิ่งนี้" },
+      { g: "M-N", en: "Not know jack", th: "ไม่รู้อะไรเลยสักนิด" },
+      { g: "M-N", en: "Not lift a finger", th: "ไม่กระดิกนิ้วช่วยเลยแม้แต่นิดเดียว" },
+      { g: "M-N", en: "Not mince words", th: "พูดตรงๆ ไม่อ้อมค้อม" },
+      { g: "M-N", en: "Not one's cup of tea", th: "ไม่ใช่แนว, ไม่ใช่สิ่งที่ชอบ" },
+      { g: "M-N", en: "Not playing with a full deck", th: "สติไม่ค่อยเต็ม, ไม่ค่อยฉลาดนัก" },
+      { g: "M-N", en: "Not sit well with (someone)", th: "ทำให้ไม่พอใจ, ไม่เห็นด้วย" },
+      { g: "M-N", en: "Nuts and bolts", th: "รายละเอียดพื้นฐานที่สำคัญของเรื่องนั้น" },
+      { g: "P-R", en: "Pain in the neck", th: "ตัวน่ารำคาญ, เรื่องน่าปวดหัว" },
+      { g: "P-R", en: "Pass the buck", th: "ปัดความรับผิดชอบให้คนอื่น" },
+      { g: "P-R", en: "Pass with flying colors", th: "สอบผ่านฉลุยด้วยคะแนนยอดเยี่ยม" },
+      { g: "P-R", en: "Pay through the nose", th: "จ่ายแพงหูฉี่" },
+      { g: "P-R", en: "Penny-pinching / Pinch pennies", th: "ประหยัดมัธยัสถ์สุดๆ (หรือขี้เหนียว)" },
+      { g: "P-R", en: "Perfect storm", th: "วิกฤตเลวร้ายที่ประดังเข้ามาพร้อมกัน" },
+      { g: "P-R", en: "Pick up the slack", th: "ช่วยทำงานส่วนที่ขาดตกบกพร่องแทนคนอื่น" },
+      { g: "P-R", en: "Pie in the sky", th: "ความฝันลมๆ แล้งๆ ที่เป็นไปไม่ได้" },
+      { g: "P-R", en: "Piece of cake", th: "เรื่องกล้วยๆ ง่ายมาก" },
+      { g: "P-R", en: "Pin someone down", th: "บีบให้ตัดสินใจหรือตอบให้ชัดเจน" },
+      { g: "P-R", en: "Play it by ear", th: "ดูสถานการณ์หน้างาน ไม่มีแผนตายตัว" },
+      { g: "P-R", en: "Point the finger at", th: "กล่าวโทษ, ชี้หน้าว่าผิด" },
+      { g: "P-R", en: "Pop the question", th: "ขอแต่งงาน" },
+      { g: "P-R", en: "Pour salt into the wound", th: "ซ้ำเติมแผลใจให้เจ็บกว่าเดิม" },
+      { g: "P-R", en: "Pretty penny", th: "เงินจำนวนมาก, ราคาแพงทีเดียว" },
+      { g: "P-R", en: "Pull out all the stops", th: "ทุ่มสุดตัว ทำทุกอย่างให้สำเร็จ" },
+      { g: "P-R", en: "Pull strings", th: "ใช้เส้นสาย, ใช้อิทธิพลช่วยเหลือ" },
+      { g: "P-R", en: "Pull yourself together", th: "รวบรวมสติ สงบจิตสงบใจ" },
+      { g: "P-R", en: "Pushing up daisies", th: "ตายไปแล้ว (นอนอยู่ในหลุมศพ)" },
+      { g: "P-R", en: "Put a thumb on the scale", th: "โกง, แอบช่วยฝ่ายใดฝ่ายหนึ่งอย่างไม่ยุติธรรม" },
+      { g: "P-R", en: "Put down roots", th: "ตั้งรกรากปักฐาน" },
+      { g: "P-R", en: "Put the cart before the horse", th: "ทำสลับขั้นตอน จัดลำดับความสำคัญผิด" },
+      { g: "P-R", en: "Put the genie back in the bottle", th: "พยายามย้อนกลับไปแก้ไขสิ่งที่เกิดขึ้นแล้ว (ซึ่งทำไม่ได้)" },
+      { g: "P-R", en: "Rain cats and dogs", th: "ฝนตกหนักมากไม่ลืมหูลืมตา" },
+      { g: "P-R", en: "Rain on someone's parade", th: "ทำลายบรรยากาศ, ทำให้หมดสนุก" },
+      { g: "P-R", en: "Rank and file", th: "พนักงานระดับปฏิบัติการทั่วไป" },
+      { g: "P-R", en: "Read between the lines", th: "ตีความหมายแฝงที่ซ่อนอยู่" },
+      { g: "P-R", en: "Red herring", th: "ข้อมูลหลอกที่เบี่ยงเบนความสนใจ" },
+      { g: "P-R", en: "Red tape", th: "ขั้นตอนพิธีรีตองที่ยุ่งยากล่าช้า (ระบบราชการ)" },
+      { g: "P-R", en: "Right as rain", th: "หายป่วยเป็นปลิดทิ้ง, สบายดีมาก" },
+      { g: "P-R", en: "Right under one's nose", th: "ต่อหน้าต่อตาแต่กลับมองไม่เห็น" },
+      { g: "P-R", en: "Ring a bell", th: "ฟังดูคุ้นๆ แต่นึกไม่ออก" },
+      { g: "P-R", en: "Rock the boat", th: "ชักใบให้เรือเสีย, ก่อปัญหาให้สถานการณ์วุ่นวาย" },
+      { g: "P-R", en: "Roll the dice on", th: "ลองเสี่ยงดวงดู" },
+      { g: "P-R", en: "Roll with the punches", th: "ปรับตัวรับมือกับปัญหาที่เข้ามาได้" },
+      { g: "P-R", en: "Rotten to the core", th: "เลวทรามหรือเน่าเฟะถึงแก่น" },
+      { g: "P-R", en: "Rub it in someone's face", th: "พูดตอกย้ำเยาะเย้ย" },
+      { g: "P-R", en: "Rule of thumb", th: "หลักปฏิบัติทั่วไปจากประสบการณ์" },
+      { g: "P-R", en: "Run in the family", th: "สืบทอดกันมาในครอบครัว (นิสัย/หน้าตา/โรค)" },
+      { g: "P-R", en: "Run off at the mouth", th: "พูดมากไม่หยุด พูดพล่อยๆ" },
+      { g: "P-R", en: "Run on fumes", th: "ฝืนทำต่อทั้งที่หมดแรงหรือแทบไม่เหลือพลังงาน" },
+      { g: "P-R", en: "Run out of steam", th: "หมดแรง, หมดไฟ" },
+      { g: "S", en: "Saving grace", th: "ข้อดีเพียงอย่างเดียวที่ช่วยกู้สถานการณ์ไว้ได้" },
+      { g: "S", en: "Second banana", th: "พระรอง, ลูกน้อง, คนสำคัญอันดับสอง" },
+      { g: "S", en: "See eye to eye", th: "เห็นพ้องต้องกัน" },
+      { g: "S", en: "Seize the day", th: "ทำวันนี้ให้ดีที่สุด, คว้าโอกาสไว้" },
+      { g: "S", en: "Sell like hotcakes", th: "ขายดีเป็นเทน้ำเทท่า" },
+      { g: "S", en: "Set in stone", th: "ตายตัว เปลี่ยนแปลงไม่ได้แล้ว" },
+      { g: "S", en: "Shipshape / Spick and span", th: "สะอาดสะอ้าน เป็นระเบียบเรียบร้อย" },
+      { g: "S", en: "Shoot from the hip / Shoot off one's mouth", th: "พูดโพล่งออกไปโดยไม่คิดไตร่ตรอง" },
+      { g: "S", en: "Short fuse", th: "คนขี้โมโห โกรธง่าย" },
+      { g: "S", en: "Show one's true colors", th: "เผยธาตุแท้ นิสัยที่แท้จริงออกมา" },
+      { g: "S", en: "Sick as a dog", th: "ป่วยหนักมาก" },
+      { g: "S", en: "Sick as a parrot", th: "ผิดหวังอย่างแรง" },
+      { g: "S", en: "Simmer down", th: "ใจเย็นลง, สงบสติอารมณ์" },
+      { g: "S", en: "Sit tight", th: "รออย่างอดทน อย่าเพิ่งทำอะไร" },
+      { g: "S", en: "Six feet under", th: "ตายแล้ว (ถูกฝังใต้ดิน)" },
+      { g: "S", en: "Six of one, half a dozen of the other", th: "ก็เหมือนกันนั่นแหละ เลือกอันไหนก็ไม่ต่าง" },
+      { g: "S", en: "Small beer", th: "เรื่องเล็กน้อยไม่สำคัญ" },
+      { g: "S", en: "Sneak peek", th: "แอบดูตัวอย่างก่อนเปิดตัวอย่างเป็นทางการ" },
+      { g: "S", en: "Sour grapes", th: "องุ่นเปรี้ยว (ทำเป็นติของที่ตัวเองไม่มีปัญญาได้)" },
+      { g: "S", en: "Speak of the devil", th: "ตายยากจริง พูดถึงก็มาพอดี" },
+      { g: "S", en: "Spill the beans", th: "เผลอคายความลับออกมา" },
+      { g: "S", en: "Spin a yarn", th: "เล่านิทานหรือเรื่องแต่งยาวเหยียด" },
+      { g: "S", en: "Spit into the wind", th: "เสียเวลาทำเรื่องไร้ประโยชน์" },
+      { g: "S", en: "Stab someone in the back", th: "หักหลัง, แทงข้างหลัง" },
+      { g: "S", en: "Stand on one's own two feet", th: "ยืนหยัดพึ่งพาตัวเองได้" },
+      { g: "S", en: "Stand one's ground", th: "ยึดมั่นในจุดยืน ไม่ยอมถอย" },
+      { g: "S", en: "Start with a clean slate", th: "เริ่มต้นใหม่ ล้างไพ่ใหม่หมด" },
+      { g: "S", en: "Step up one's game", th: "พัฒนาฝีมือให้ดียิ่งขึ้น" },
+      { g: "S", en: "Stick-in-the-mud", th: "คนหัวโบราณ ไม่ยอมรับสิ่งใหม่ๆ" },
+      { g: "S", en: "Straight arrow", th: "คนซื่อตรง เถรตรง" },
+      { g: "S", en: "Sweeten the deal", th: "เพิ่มข้อเสนอพิเศษให้น่าสนใจขึ้น" },
+      { g: "T-W", en: "Take a deep dive (into)", th: "เจาะลึกข้อมูลอย่างละเอียด" },
+      { g: "T-W", en: "Take a hike", th: "ไปให้พ้น! (ไล่ให้ไปไกลๆ)" },
+      { g: "T-W", en: "Take a rain check", th: "ขอเลื่อนไปคราวหน้าก่อนนะ" },
+      { g: "T-W", en: "Take five", th: "ขอพักเบรกสัก 5 นาที" },
+      { g: "T-W", en: "Take it easy", th: "ใจเย็นๆ ผ่อนคลาย ไม่ต้องเครียด" },
+      { g: "T-W", en: "Take it or leave it", th: "จะเอาก็เอา ไม่เอาก็ไม่ต้องเอา (ยื่นคำขาด)" },
+      { g: "T-W", en: "Take with a pinch (grain) of salt", th: "ฟังหูไว้หู อย่าเพิ่งเชื่อทั้งหมด" },
+      { g: "T-W", en: "Taste of your own medicine", th: "โดนเข้ากับตัวเองบ้าง (กรรมตามสนอง)" },
+      { g: "T-W", en: "Tear one's hair out", th: "เครียดจัด กังวลจนแทบคลั่ง" },
+      { g: "T-W", en: "Ten a penny / Two a penny", th: "หาได้ทั่วไป ดาษดื่น ไม่มีราคา" },
+      { g: "T-W", en: "Tie the knot", th: "แต่งงาน" },
+      { g: "T-W", en: "Tighten the screws", th: "เพิ่มแรงกดดัน, บังคับให้หนักขึ้น" },
+      { g: "T-W", en: "Tip of the iceberg", th: "ยอดภูเขาน้ำแข็ง (ปัญหาที่เห็นแค่ส่วนน้อย)" },
+      { g: "T-W", en: "To be smitten with someone", th: "หลงรักหัวปักหัวปำ" },
+      { g: "T-W", en: "To bear fruit", th: "ออกดอกออกผล, ประสบผลสำเร็จ" },
+      { g: "T-W", en: "To each his own", th: "รสนิยมใครรสนิยมมัน แล้วแต่คนชอบ" },
+      { g: "T-W", en: "Get cold feet", th: "เกิดป๊อด กลัวขึ้นมาดื้อๆ ก่อนลงมือ" },
+      { g: "T-W", en: "Pay an arm and a leg", th: "จ่ายแพงมากมหาศาล" },
+      { g: "T-W", en: "Pull someone's leg", th: "พูดล้อเล่น, แกล้งอำ" },
+      { g: "T-W", en: "To the letter", th: "ตรงตามที่สั่งทุกตัวอักษร" },
+      { g: "T-W", en: "Toe the line", th: "ทำตามกฎระเบียบอย่างเคร่งครัด" },
+      { g: "T-W", en: "Tone-deaf", th: "ไม่รู้กาละเทศะ ไม่เข้าใจความรู้สึกคนอื่น" },
+      { g: "T-W", en: "Tongue-in-cheek", th: "พูดติดตลก ประชดขำๆ ไม่จริงจัง" },
+      { g: "T-W", en: "Too many cooks spoil the broth", th: "มากหมอมากความ (คนเยอะเกินไปทำให้งานเสีย)" },
+      { g: "T-W", en: "Touch base", th: "ติดต่อพูดคุย อัปเดตข่าวคราวสั้นๆ" },
+      { g: "T-W", en: "Turn a blind eye", th: "แกล้งทำเป็นมองไม่เห็น" },
+      { g: "T-W", en: "Turn on a dime", th: "เปลี่ยนทิศทางหรือตัดสินใจเปลี่ยนกะทันหัน" },
+      { g: "T-W", en: "That ship has sailed", th: "โอกาสนั้นผ่านพ้นไปแล้ว แก้ไขไม่ได้" },
+      { g: "T-W", en: "The coast is clear", th: "ทางสะดวกแล้ว ลุยได้เลย" },
+      { g: "T-W", en: "The powers that be", th: "ผู้มีอำนาจสั่งการ" },
+      { g: "T-W", en: "The real McCoy", th: "ของแท้แน่นอน" },
+      { g: "T-W", en: "Thin on the ground", th: "หายาก มีจำนวนน้อย" },
+      { g: "T-W", en: "Think tank", th: "กลุ่มมันสมอง ผู้เชี่ยวชาญ" },
+      { g: "T-W", en: "Third time's a charm", th: "ทำครั้งที่สามมักจะสำเร็จ" },
+      { g: "T-W", en: "Through the grapevine", th: "รู้มาจากข่าวลือ ปากต่อปาก" },
+      { g: "T-W", en: "Through thick and thin", th: "ร่วมทุกข์ร่วมสุข ผ่านร้อนผ่านหนาวมาด้วยกัน" },
+      { g: "T-W", en: "Throw caution to the wind", th: "ทำอะไรบ้าบิ่นไม่กลัวอันตราย" },
+      { g: "T-W", en: "Throw down the gauntlet", th: "ท้าทาย, ประกาศท้าแข่ง" },
+      { g: "T-W", en: "Throw in the towel", th: "โยนผ้าขาว ยอมแพ้" },
+      { g: "T-W", en: "Throw the book at", th: "ลงโทษสถานหนักตามกฎหมาย" },
+      { g: "T-W", en: "Tread water", th: "ประคองตัวเอาตัวรอดไปวันๆ ยังไม่ก้าวหน้า" },
+      { g: "T-W", en: "Under the impression", th: "เข้าใจผิดมาโดยตลอดว่า..." },
+      { g: "T-W", en: "Under the table", th: "แอบทำอย่างลับๆ / จ่ายเงินใต้โต๊ะ" },
+      { g: "T-W", en: "Under the weather", th: "รู้สึกไม่สบาย ครั่นเนื้อครั่นตัว" },
+      { g: "T-W", en: "Until you're blue in the face", th: "พูดจนปากเปียกปากแฉะก็ไม่ได้ผล" },
+      { g: "T-W", en: "Up a creek (without a paddle)", th: "ตกที่นั่งลำบาก หาทางออกไม่ได้" },
+      { g: "T-W", en: "Up in arms", th: "โกรธแค้น ลุกฮือประท้วง" },
+      { g: "T-W", en: "Up in the air", th: "ยังไม่แน่นอน ยังตัดสินใจไม่ได้" },
+      { g: "T-W", en: "Wake up and smell the coffee", th: "ตื่นจากฝันและยอมรับความจริงสักที" },
+      { g: "T-W", en: "Wake up on the wrong side of the bed", th: "อารมณ์บ่จอย หงุดหงิดแต่เช้า" },
+      { g: "T-W", en: "Walk on eggshells", th: "ระมัดระวังตัวแจ กลัวทำให้อีกฝ่ายโกรธ" },
+      { g: "T-W", en: "Water under the bridge", th: "เรื่องในอดีตที่ผ่านไปแล้ว ไม่ถือสากันแล้ว" },
+      { g: "T-W", en: "Wet behind the ears", th: "มือใหม่หัดขับ ยังอ่อนประสบการณ์" },
+      { g: "T-W", en: "Wet blanket", th: "คนขัดคอ ชอบทำลายบรรยากาศสนุก" },
+      { g: "T-W", en: "What do you make of...?", th: "คุณมีความเห็นอย่างไรกับเรื่องนี้?" },
+      { g: "T-W", en: "When hell freezes over / When pigs fly", th: "ไม่มีทางเกิดขึ้นเด็ดขาด (ชาติหน้าตอนบ่ายๆ)" },
+      { g: "T-W", en: "When the chips are down", th: "เมื่อตกอยู่ในสถานการณ์คับขันย่ำแย่" },
+      { g: "T-W", en: "Where there's smoke, there's fire", th: "ไม่มีมูลฝอยหมาไม่ขี้ (เรื่องลือย่อมมีต้นตอ)" }
+    ];
+
+    function safeLoad() { try { return JSON.parse(localStorage.getItem("idioms_wrong_v1") || "[]"); } catch(e) { return []; } }
+    function safeSave(a) { try { localStorage.setItem("idioms_wrong_v1", JSON.stringify(a)); } catch(e) {} }
+
+    let currentGroup = "ALL", searchQuery = "", reviewOnly = false, deck = [...DATA], idx = 0;
+    let wrongSet = new Set(safeLoad());
+
+    const card = document.getElementById("flashcard"), fGroup = document.getElementById("frontGroup"),
+          bGroup = document.getElementById("backGroup"), fText = document.getElementById("frontText"),
+          bText = document.getElementById("backText"), counter = document.getElementById("counter"),
+          pFill = document.getElementById("progressFill"), gFilter = document.getElementById("groupFilter"),
+          sInput = document.getElementById("searchInput"), rBtn = document.getElementById("reviewBtn"),
+          wCount = document.getElementById("wrongCount");
+
+    [...new Set(DATA.map(i => i.g))].forEach(g => {
+      const o = document.createElement("option");
+      o.value = g;
+      o.textContent = "หมวด " + g + " (" + DATA.filter(i => i.g === g).length + " คำ)";
+      gFilter.appendChild(o);
+    });
+
+    function saveWrong() { safeSave([...wrongSet]); wCount.textContent = wrongSet.size; }
+    function rebuild(keep = false) {
+      const q = searchQuery.trim().toLowerCase();
+      deck = DATA.filter(i => (currentGroup === "ALL" || i.g === currentGroup) && (!reviewOnly || wrongSet.has(i.en)) && (!q || i.en.toLowerCase().includes(q) || i.th.toLowerCase().includes(q)));
+      if (!keep) idx = 0;
+      if (idx >= deck.length) idx = Math.max(0, deck.length - 1);
+      render();
+    }
+    function render() {
+      wCount.textContent = wrongSet.size;
+      card.classList.remove("flipped");
+      if (!deck.length) {
+        fGroup.textContent = bGroup.textContent = "🎉";
+        fText.textContent = "ไม่พบข้อมูลในหมวดนี้";
+        bText.textContent = "ลองเปลี่ยนตัวกรอง";
+        counter.textContent = "0 / 0"; pFill.style.width = "100%"; return;
+      }
+      const item = deck[idx];
+      const tag = wrongSet.has(item.en) ? "หมวด " + item.g + " • ❌ ทบทวน" : "หมวด " + item.g;
+      fGroup.textContent = bGroup.textContent = tag;
+      fText.textContent = item.en; bText.textContent = item.th;
+      counter.textContent = (idx + 1) + " / " + deck.length;
+      pFill.style.width = (((idx + 1) / deck.length) * 100) + "%";
+    }
+    function speak(e) {
+      e.stopPropagation();
+      if (!deck.length || !("speechSynthesis" in window)) return;
+      try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(deck[idx].en); u.lang = "en-US"; u.rate = 0.92; speechSynthesis.speak(u); } catch(err) {}
+    }
+    function next() { if (deck.length) { idx = (idx + 1) % deck.length; render(); } }
+    function prev() { if (deck.length) { idx = (idx - 1 + deck.length) % deck.length; render(); } }
+
+    card.onclick = () => { if (deck.length) card.classList.toggle("flipped"); };
+    document.getElementById("speakFront").onclick = speak;
+    document.getElementById("speakBack").onclick = speak;
+    document.getElementById("nextBtn").onclick = next;
+    document.getElementById("prevBtn").onclick = prev;
+    document.getElementById("markWrongBtn").onclick = () => { if (deck.length) { wrongSet.add(deck[idx].en); saveWrong(); next(); } };
+    document.getElementById("markKnowBtn").onclick = () => { if (deck.length) { wrongSet.delete(deck[idx].en); saveWrong(); reviewOnly ? rebuild(true) : next(); } };
+    gFilter.onchange = e => { currentGroup = e.target.value; rebuild(); };
+    sInput.oninput = e => { searchQuery = e.target.value; rebuild(); };
+    document.getElementById("shuffleBtn").onclick = () => { for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } idx = 0; render(); };
+    rBtn.onclick = () => { reviewOnly = !reviewOnly; rBtn.classList.toggle("active", reviewOnly); rebuild(); };
+    document.getElementById("resetBtn").onclick = () => { wrongSet.clear(); saveWrong(); reviewOnly = false; rBtn.classList.remove("active"); rebuild(); };
+
+    let sx = 0;
+    card.addEventListener("touchstart", e => sx = e.changedTouches[0].screenX, { passive: true });
+    card.addEventListener("touchend", e => { const d = e.changedTouches[0].screenX - sx; if (Math.abs(d) > 50) d < 0 ? next() : prev(); }, { passive: true });
+    render();
+  </script>
+</body>
+</html>
